@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>🏦 Yield Optimizer - Live Agent Demo</title>
+  <style>body{font-family:monospace; padding:20px; max-width:1200px}</style>
+</head>
+<body>
+  <h1>🤖 Institutional Yield Agent <span id="status">Scanning...</span></h1>
+  
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+    <!-- Live Agent Decision -->
+    <div>
+      <h2>Latest Decision</h2>
+      <pre id="decision">Waiting for agent...</pre>
+    </div>
+    
+    <!-- Safety Status -->
+    <div>
+      <h2>Safety Guardrails</h2>
+      <div id="safety">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    async function updateDemo() {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      const latest = data.recentActions[0];
+      
+      document.getElementById('decision').textContent = 
+        `${latest?.action?.toUpperCase()} ${latest?.amount || 0} → ${latest?.strategyId?.offchain || 'IDLE'}
+Reason: ${latest?.reason}`;
+      
+      document.getElementById('status').textContent = 
+        data.recentActions.length ? '🟢 LIVE' : '🟡 IDLE';
+    }
+    setInterval(updateDemo, 3000);
+    updateDemo();
+  </script>
+</body>
+</html>

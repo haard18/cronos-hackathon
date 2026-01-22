@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Yield Optimizer Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h1>🤖 Agent Telemetry</h1>
+  <div id="status"></div>
+  <canvas id="actionsChart"></canvas>
+  
+  <script>
+    async function refresh() {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      
+      document.getElementById('status').innerHTML = `
+        <h2>Strategies: ${data.strategies.length}</h2>
+        <p>Recent: ${data.recentActions.length} actions</p>
+        <p>Cooldowns: ${data.policyLimits.activeCooldowns.length}/${3}</p>
+        <pre>${JSON.stringify(data.recentActions[0], null, 2)}</pre>
+      `;
+    }
+    setInterval(refresh, 2000);
+    refresh();
+  </script>
+</body>
+</html>
