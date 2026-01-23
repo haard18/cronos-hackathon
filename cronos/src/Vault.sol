@@ -214,9 +214,10 @@ contract Vault is Ownable, ReentrancyGuard {
 
         // GUARDRAIL 5: Allocation limit enforcement
         // WHY: Prevents concentration risk - limits exposure to any single protocol
+        // NOTE: Uses _totalValueLocked() instead of totalCapital to fix first-deployment deadlock
         uint256 currentAllocation = strategyAllocations[strategy];
         uint256 newAllocation = currentAllocation + amount;
-        uint256 maxAllowed = (totalCapital * maxAllocationPerStrategy) / 10000;
+        uint256 maxAllowed = (_totalValueLocked() * maxAllocationPerStrategy) / 10000;
 
         if (newAllocation > maxAllowed) {
             emit DeploymentRejected(
@@ -401,6 +402,14 @@ contract Vault is Ownable, ReentrancyGuard {
      * @notice Get total value locked (TVL) across vault + all strategies
      */
     function totalValueLocked() external view returns (uint256) {
+        return _totalValueLocked();
+    }
+
+    /**
+     * @notice Internal TVL calculation for use in allocation checks
+     * @dev Used to fix the chicken-egg problem where totalCapital=0 blocks first deployment
+     */
+    function _totalValueLocked() internal view returns (uint256) {
         return asset.balanceOf(address(this)) + totalCapital;
     }
 
@@ -432,7 +441,7 @@ contract Vault is Ownable, ReentrancyGuard {
         }
 
         uint256 newAllocation = strategyAllocations[strategy] + amount;
-        uint256 maxAllowed = (totalCapital * maxAllocationPerStrategy) / 10000;
+        uint256 maxAllowed = (_totalValueLocked() * maxAllocationPerStrategy) / 10000;
 
         if (newAllocation > maxAllowed) {
             return (false, "Would exceed allocation limit");

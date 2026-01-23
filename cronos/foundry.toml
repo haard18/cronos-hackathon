@@ -5,6 +5,13 @@ libs = ["lib"]
 remappings = [
     "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
     "@chainlink/=lib/chainlink-brownie-contracts/contracts/",
+    "forge-std/=lib/forge-std/src/",
 ]
+
+[rpc_endpoints]
+cronos_testnet = "${CRONOS_RPC}"
+
+[etherscan]
+cronos_testnet = { key = "${CRONOSCAN_API_KEY}", url = "https://api-testnet.cronoscan.com/api" }
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

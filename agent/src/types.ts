@@ -18,15 +18,36 @@ export interface VaultState {
 }
 
 export interface HealthMetrics {
-  utilization: number;
-  liquidityScore: number;
-  drawdownRisk: number;
-  disabled: boolean;
+  utilizationRate: number;     // 0-100 percentage
+  liquidityScore: number;      // 0-100 score
+  drawdownRisk: number;        // 0-100 percentage risk
+  disabled?: boolean;          // Optional: adapter disabled flag
 }
 
 export type AgentAction = 'deploy' | 'withdraw' | 'idle' | 'refused';
 
+export interface Reversibility {
+  canRevert: boolean;
+  proof: string;
+}
+
 export interface RiskAwareProposal {
+  action: AgentAction;
+  strategyId: StrategyID;
+  amount: number;
+  reasoning: string;
+  confidence: number;
+  riskInputs: HealthMetrics;
+  reversibility: Reversibility;
+  expectedState: {
+    allocation: number;
+    projectedAPY: number;
+  };
+  txHash?: string;
+}
+
+// Legacy format for backwards compatibility
+export interface LegacyRiskAwareProposal {
   action: AgentAction;
   strategyId: StrategyID;
   amount: number;

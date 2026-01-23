@@ -36,8 +36,48 @@ export class X402Policy {
   recordAction() {
     this.recentActions.push(Date.now());
     // Cleanup old actions
-    this.recentActions = this.recentActions.filter(ts => 
+    this.recentActions = this.recentActions.filter(ts =>
       Date.now() - ts < this.limits.cooldownMs
     );
+  }
+
+  /**
+   * Get number of actions remaining in current time window
+   */
+  actionsRemaining(): number {
+    const now = Date.now();
+    const recent = this.recentActions.filter(ts => now - ts < this.limits.cooldownMs);
+    return Math.max(0, this.limits.maxActionsPerHour - recent.length);
+  }
+
+  /**
+   * Get timestamp when cooldown ends (or 0 if no cooldown)
+   */
+  cooldownEndsAt(): number {
+    if (this.recentActions.length === 0) return 0;
+    const oldestInWindow = Math.min(...this.recentActions);
+    return oldestInWindow + this.limits.cooldownMs;
+  }
+
+  /**
+   * Get current limits configuration
+   */
+  getLimits() {
+    return { ...this.limits };
+  }
+
+  /**
+   * Get rate limit status
+   */
+  getRateLimitStatus() {
+    const now = Date.now();
+    const recent = this.recentActions.filter(ts => now - ts < this.limits.cooldownMs);
+    return {
+      actionsUsed: recent.length,
+      actionsRemaining: this.actionsRemaining(),
+      maxActions: this.limits.maxActionsPerHour,
+      cooldownMs: this.limits.cooldownMs,
+      nextResetAt: this.cooldownEndsAt(),
+    };
   }
 }
